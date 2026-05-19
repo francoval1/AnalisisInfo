@@ -3,7 +3,7 @@
 ## Resumen ejecutivo
 Se realizó una segmentación de líneas/servicios a partir de los registros SUBE 2025 mediante K‑Means (método no supervisado). El objetivo fue identificar grupos con comportamientos de demanda similares para apoyar decisiones operativas: priorización de servicios, detección de zonas críticas y clasificación por niveles de demanda.
 
-K seleccionado: 3 (regla: usar K=3 si silhouette(K=3) >= 0.25). En este ejercicio silhouette(K=3) = 0.43787, por lo que usamos K=3.
+K seleccionado: 3. Aunque el Silhouette score es una métrica útil para validar la cohesión de los clusters (y en algunos casos k=2 puede alcanzar un Silhouette superior), se optó por k=3 porque produce una segmentación interpretable en tres categorías —bajo, medio y alto volumen— manteniendo un valor de Silhouette aceptable (silhouette(K=3) = 0.4379).
 
 ## Descripción del dataset procesado
 - Registros crudos leídos: 541,557 filas.
@@ -22,14 +22,16 @@ K seleccionado: 3 (regla: usar K=3 si silhouette(K=3) >= 0.25). En este ejercici
 
 Se escalaron con StandardScaler antes de aplicar K‑Means. El scaler fue guardado para uso futuro.
 
-## Estadísticas clave por cluster
-| Cluster | Promedio cantidad_total | Registros (líneas) | Interpretación aproximada |
-|---:|---:|---:|---|
-| 0 | 68,569 | 530 | Baja demanda promedio. Muchas líneas locales/rurales o servicios con baja ocupación. |
-| 1 | 1,031,357 | 1,193 | Demanda media. Líneas urbanas/regionales con uso consistente. |
-| 2 | 6,075,460 | 226 | Alta demanda. Líneas metropolitanas o corredores de alta frecuencia y volumen. |
+## Tabla resumen por cluster
+Los valores en la columna "Cantidad total promedio" están expresados en millones (M).
 
-Notas: los valores anteriores son promedios por cluster sobre `cantidad_total` (suma anual por agrupación).
+| Cluster | Cantidad de registros | % del total | Cantidad total promedio (M) | Promedio diario | Días con movimiento (promedio) | Interpretación |
+|---:|---:|---:|---:|---:|---:|:--|
+| 0 | 530 | 27.2% | 0.07 M | 1,227.4 | 95.4 | Bajo volumen |
+| 1 | 1,193 | 61.2% | 1.03 M | 2,931.8 | 344.5 | Volumen medio |
+| 2 | 226 | 11.6% | 6.08 M | 32,923.6 | 354.2 | Alto volumen |
+
+*Notas*: las interpretaciones se asignaron automáticamente ordenando los clusters por la media de `cantidad_total` (menor → bajo, intermedio → medio, mayor → alto).
 
 ## Interpretación y recomendaciones operativas
 1. Cluster 2 (alta demanda)
